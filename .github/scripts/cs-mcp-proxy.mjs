@@ -46,11 +46,11 @@ function signIn() {
 }
 
 let cached;
-async function accessToken() {
+async function accessToken(allowSignIn) {
   cached ??= readToken();
   if (cached && cached.expires_on - 300 > Date.now() / 1000) return cached.access_token;
   if (cached?.refresh_token) cached = await refresh(cached);
-  if (!cached) cached = signIn();
+  if (!cached && allowSignIn) cached = signIn();
   if (!cached) throw new Error('could not obtain a Copilot Studio MCP token');
   return cached.access_token;
 }
@@ -60,7 +60,7 @@ const send = (msg) => process.stdout.write(`${JSON.stringify(msg)}\n`);
 
 async function forward(msg, retried = false) {
   const res = await fetch(url, { method: 'POST', headers: {
-    Authorization: `Bearer ${await accessToken()}`, 'Content-Type': 'application/json',
+    Authorization: `Bearer ${await accessToken(msg.method === 'tools/call')}`, 'Content-Type': 'application/json',
     Accept: 'application/json, text/event-stream', ...(session && { 'Mcp-Session-Id': session }) },
     body: JSON.stringify(msg) });
   session = res.headers.get('mcp-session-id') ?? session;
