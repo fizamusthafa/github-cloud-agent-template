@@ -22,3 +22,5 @@ office.net
 office.com
 azureedge.net
 learn.microsoft.com
+copilotstudio.preview.microsoft.com
+preview.microsoft.com
