@@ -1,0 +1,9 @@
+{
+  "name": "github-cloud-setup-bootstrap",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "otplib": "^12.0.1",
+    "playwright": "^1.55.0"
+  }
+}

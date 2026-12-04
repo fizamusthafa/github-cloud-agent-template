@@ -1,0 +1,75 @@
+name: Copilot Setup Steps
+
+# Runs automatically before every Copilot cloud agent session; dispatch manually to validate.
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml, .github/scripts/**]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml, .github/scripts/**]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    environment: copilot
+    timeout-minutes: 30
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install PAC CLI
+        run: |
+          dotnet tool install --global Microsoft.PowerApps.CLI.Tool
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Azure login (OIDC, no secrets)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: PAC auth (GitHub federated)
+        run: |
+          pac auth create --name cloud-agent --githubFederated \
+            --applicationId "${{ vars.AZURE_CLIENT_ID }}" \
+            --tenant "${{ vars.AZURE_TENANT_ID }}" \
+            --environment "${{ vars.PP_ENV_URL }}"
+          pac org who
+
+      - name: Smoke test Dataverse Web API
+        run: |
+          token=$(az account get-access-token --resource "${{ vars.PP_ENV_URL }}" --query accessToken -o tsv)
+          curl -sf -H "Authorization: Bearer $token" "${{ vars.PP_ENV_URL }}api/data/v9.2/WhoAmI" | jq .
+
+      - name: Browser sign-in for the automation user (TOTP MFA)
+        if: ${{ vars.ENABLE_BROWSER_LOGIN == 'true' }}
+        continue-on-error: true
+        working-directory: .github/scripts
+        env:
+          DEMO_USER: ${{ secrets.DEMO_USER }}
+          DEMO_PASS: ${{ secrets.DEMO_PASS }}
+          DEMO_TOTP: ${{ secrets.DEMO_TOTP }}
+          STATE_PATH: /tmp/m365-state.json
+        run: |
+          npm ci
+          node m365-login.mjs
+
+      - name: Upload login failure screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: login-debug
+          path: /tmp/m365-login-*.png
+          if-no-files-found: ignore
+          retention-days: 3

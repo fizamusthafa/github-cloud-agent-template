@@ -1,0 +1,5 @@
+node_modules/
+*.png
+*.cred.xml
+*.totp
+.env
