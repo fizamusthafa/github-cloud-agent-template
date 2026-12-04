@@ -13,7 +13,8 @@ if (!DEMO_USER || !DEMO_PASS || !DEMO_TOTP) {
   process.exit(1);
 }
 
-const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'chrome', headless: true });
+const channel = process.env.BROWSER_CHANNEL === 'chromium' ? undefined : (process.env.BROWSER_CHANNEL ?? 'chrome');
+const browser = await chromium.launch({ channel, headless: true });
 // The agent firewall intercepts TLS with its own CA.
 const context = await browser.newContext({ locale: 'en-US', ignoreHTTPSErrors: true });
 const page = await context.newPage();
@@ -56,7 +57,15 @@ try {
   });
 
   await step('landing', async () => {
-    await page.waitForURL((u) => !/login\.microsoftonline\.com|login\.live\.com/.test(u.host), { timeout: 60000 });
+    // Skip Entra interrupts such as the MFA registration nudge or a late "Stay signed in?".
+    const deadline = Date.now() + 60000;
+    while (/login\.microsoftonline\.com|login\.live\.com/.test(new URL(page.url()).host)) {
+      if (Date.now() > deadline) throw new Error(`stuck on ${new URL(page.url()).pathname}`);
+      const notNow = page.getByRole('link', { name: /not now|skip for now/i }).or(page.getByRole('button', { name: /not now|skip for now/i }));
+      if (await notNow.first().isVisible()) { await notNow.first().click(); console.log('skipped interrupt'); }
+      else if (await page.locator('#idSIButton9').isVisible()) await page.locator('#idSIButton9').click();
+      await page.waitForTimeout(1500);
+    }
     await page.waitForTimeout(8000);
     console.log(`landed on ${new URL(page.url()).host}: ${await page.title()}`);
     await shot('landing');

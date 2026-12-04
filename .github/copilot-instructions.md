@@ -13,9 +13,13 @@ You run in a GitHub Actions runner that the setup steps have already connected t
   the browser, close it (`browser_close`) and navigate again so the new session is picked up. Copilot Studio,
   make.powerapps.com and make.powerautomate.com then open without a login prompt. Use the browser only for things
   that have no API or CLI. On failure, report the script output and `/tmp/m365-login-*.png`; never sign in by hand.
+- **Copilot Studio MCP** (`copilot-studio` server; tools `get_copilot_studio_skills`, `manage_agents`,
+  `manage_workflows`, `discover_resources`, `get_consumption`): the hosted Copilot Studio authoring service for
+  `$PP_ENV_URL`, signed in as the automation user. Call `get_copilot_studio_skills` first and follow the guidance it
+  returns. If a call fails with an argument error, use the schema in `data.argumentRepair` and retry.
 
 ## Rules
-- Prefer, in order: PAC CLI → Dataverse Web API / Graph / ARM → browser.
+- Prefer, in order: Copilot Studio MCP (for agents and workflows) → PAC CLI → Dataverse Web API / Graph / ARM → browser.
 - Build only in `$PP_ENV_URL` and `$AZURE_RESOURCE_GROUP`. Never touch other environments or production.
 - Put everything you build into a named unmanaged solution and export it into this repo under `solutions/<name>/` (`pac solution export` + `pac solution unpack`).
 - Never print, commit or echo secrets, tokens, cookies or the contents of `/tmp/m365-state.json`. This repo is public.

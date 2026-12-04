@@ -16,6 +16,20 @@
       "type": "http",
       "url": "https://learn.microsoft.com/api/mcp",
       "tools": ["*"]
+    },
+    "copilot-studio": {
+      "type": "local",
+      "command": "node",
+      "args": ["/home/runner/work/github-cloud-setup/github-cloud-setup/.github/scripts/cs-mcp-proxy.mjs"],
+      "env": {
+        "CS_MCP_ENV_ID": "COPILOT_MCP_CS_MCP_ENV_ID",
+        "CS_MCP_CLIENT_ID": "COPILOT_MCP_CS_MCP_CLIENT_ID",
+        "AZURE_TENANT_ID": "COPILOT_MCP_AZURE_TENANT_ID",
+        "DEMO_USER": "COPILOT_MCP_DEMO_USER",
+        "DEMO_PASS": "COPILOT_MCP_DEMO_PASS",
+        "DEMO_TOTP": "COPILOT_MCP_DEMO_TOTP"
+      },
+      "tools": ["*"]
     }
   }
 }
