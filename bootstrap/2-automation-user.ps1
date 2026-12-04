@@ -12,6 +12,7 @@ param(
   [string] $DisplayName = 'GitHub Cloud Agent (automation)',
   [string] $UsageLocation = 'US',
   [string] $TakeLicenseFrom,                  # UPN to move licenses from (optional)
+  # Move dependent SKUs together, e.g. 'MICROSOFT_365_E7_NO_TEAMS','Dynamics_365_and_Power_Platform_multi_app_demo'
   [string[]] $LicenseSkus = @('MICROSOFT_365_E7_NO_TEAMS'),
   [string] $SecurityRole = 'System Administrator'
 )
@@ -41,7 +42,8 @@ if (-not $existing.value) {
 
 # 2. Licenses
 $skus = (az rest --method get --url 'https://graph.microsoft.com/v1.0/subscribedSkus' | ConvertFrom-Json).value
-$skuIds = $LicenseSkus | ForEach-Object { $n = $_; ($skus | Where-Object skuPartNumber -eq $n).skuId }
+$LicenseSkus = $LicenseSkus -split ',' | ForEach-Object Trim | Where-Object { $_ }
+$skuIds = $LicenseSkus | ForEach-Object { $n = $_; $id = ($skus | Where-Object skuPartNumber -eq $n).skuId; if (-not $id) { throw "Unknown SKU $n" }; $id }
 $userLic = (az rest --method get --url "https://graph.microsoft.com/v1.0/users/$upn`?`$select=assignedLicenses" | ConvertFrom-Json).assignedLicenses.skuId
 $missing = $skuIds | Where-Object { $_ -notin $userLic }
 if ($missing) {
@@ -49,11 +51,13 @@ if ($missing) {
     $rm = @{ addLicenses = @(); removeLicenses = @($missing) } | ConvertTo-Json -Depth 3
     $tmp = New-TemporaryFile; Set-Content $tmp $rm
     az rest --method post --url "https://graph.microsoft.com/v1.0/users/$TakeLicenseFrom/assignLicense" --body "@$tmp" --headers 'Content-Type=application/json' -o none
+    if ($LASTEXITCODE) { throw "Could not remove licenses from $TakeLicenseFrom (dependent SKUs must be moved together)" }
     Write-Host "Removed $($LicenseSkus -join ',') from $TakeLicenseFrom"
   }
   $add = @{ addLicenses = @($missing | ForEach-Object { @{ skuId = $_; disabledPlans = @() } }); removeLicenses = @() } | ConvertTo-Json -Depth 4
   $tmp = New-TemporaryFile; Set-Content $tmp $add
   az rest --method post --url "https://graph.microsoft.com/v1.0/users/$upn/assignLicense" --body "@$tmp" --headers 'Content-Type=application/json' -o none
+  if ($LASTEXITCODE) { throw "Could not assign licenses to $upn" }
   Remove-Item $tmp
   Write-Host "Assigned $($LicenseSkus -join ',') to $upn"
 }

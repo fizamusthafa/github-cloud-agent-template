@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@azure/msal-node": "^3.0.0",
     "otplib": "^12.0.1",
     "playwright": "^1.55.0"
   }
