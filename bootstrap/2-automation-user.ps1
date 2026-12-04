@@ -75,11 +75,11 @@ try {
   $env:TOTP_OUT = Join-Path $stateDir "$UserAlias.totp"
   node (Join-Path $PSScriptRoot 'register-totp.mjs')
   if ($LASTEXITCODE) { throw 'TOTP registration failed' }
-  gh secret set DEMO_USER --env copilot --repo $Repo --body $upn
-  $env:DEMO_PASS | gh secret set DEMO_PASS --env copilot --repo $Repo
-  Get-Content $env:TOTP_OUT -Raw | gh secret set DEMO_TOTP --env copilot --repo $Repo
+  gh secret set COPILOT_MCP_DEMO_USER --env copilot --repo $Repo --body $upn
+  $env:DEMO_PASS | gh secret set COPILOT_MCP_DEMO_PASS --env copilot --repo $Repo
+  (Get-Content $env:TOTP_OUT -Raw).Trim() | gh secret set COPILOT_MCP_DEMO_TOTP --env copilot --repo $Repo
   gh variable set ENABLE_BROWSER_LOGIN --env copilot --repo $Repo --body true
-  Write-Host 'Stored DEMO_USER, DEMO_PASS, DEMO_TOTP in the copilot environment'
+  Write-Host 'Stored COPILOT_MCP_DEMO_USER/PASS/TOTP in the copilot environment'
 } finally {
   Remove-Item Env:DEMO_PASS, Env:TOTP_OUT -ErrorAction SilentlyContinue
   Pop-Location

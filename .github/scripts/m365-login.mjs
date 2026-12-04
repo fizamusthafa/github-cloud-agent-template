@@ -14,7 +14,8 @@ if (!DEMO_USER || !DEMO_PASS || !DEMO_TOTP) {
 }
 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'chrome', headless: true });
-const context = await browser.newContext({ locale: 'en-US' });
+// The agent firewall intercepts TLS with its own CA.
+const context = await browser.newContext({ locale: 'en-US', ignoreHTTPSErrors: true });
 const page = await context.newPage();
 const shot = (name) => page.screenshot({ path: `/tmp/m365-login-${name}.png`, fullPage: true }).catch(() => {});
 

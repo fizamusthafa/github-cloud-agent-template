@@ -3,7 +3,7 @@
     "playwright": {
       "type": "local",
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest", "--headless", "--isolated", "--storage-state", "/tmp/m365-state.json"],
+      "args": ["-y", "@playwright/mcp@latest", "--headless", "--isolated", "--ignore-https-errors", "--storage-state", "/tmp/m365-state.json"],
       "tools": ["*"]
     },
     "azure": {
