@@ -52,7 +52,8 @@ Prereqs: PowerShell 7, Azure CLI, GitHub CLI, PAC CLI, Node 20+, Microsoft Edge.
 - Azure and Power Platform use **workload identity federation**: no client secret exists. The federated credential
   only trusts the `copilot` environment of this one repo.
 - The service principal is Contributor on one resource group and System Administrator in one sandbox environment.
-- The browser user keeps **MFA on**; the TOTP seed is a GitHub secret. Secrets in the `copilot` environment are visible to the
+- The browser user keeps **MFA on**; password and TOTP seed are repository **Agents secrets** (`DEMO_USER`, `DEMO_PASS`, `DEMO_TOTP`),
+  which GitHub injects only into Copilot agent sessions (so manual runs of the setup workflow skip the browser sign-in). They are visible to the
   agent process, and the saved browser session is a file on the runner. Use a dedicated, least-privileged account in a
   demo tenant only, and rotate its password/authenticator if anything looks off.
 - Azure Playwright Workspaces is **not** needed: it provides remote browsers for test runs, not sign-in.
