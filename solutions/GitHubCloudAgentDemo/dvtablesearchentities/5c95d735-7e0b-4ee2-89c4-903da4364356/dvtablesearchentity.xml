@@ -1,0 +1,10 @@
+<dvtablesearchentity dvtablesearchentityid="5c95d735-7e0b-4ee2-89c4-903da4364356">
+  <dvtablesearch>
+    <dvtablesearchid>a361a8d9-bf4f-444a-ac9c-8e4e7832c576</dvtablesearchid>
+  </dvtablesearch>
+  <entitylogicalname>gca_demorequest</entitylogicalname>
+  <iscustomizable>0</iscustomizable>
+  <name>gca_DemoRequest</name>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</dvtablesearchentity>

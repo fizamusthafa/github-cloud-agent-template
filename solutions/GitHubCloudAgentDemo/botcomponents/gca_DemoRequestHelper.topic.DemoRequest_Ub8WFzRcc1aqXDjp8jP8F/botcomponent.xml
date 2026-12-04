@@ -1,0 +1,11 @@
+<botcomponent schemaname="gca_DemoRequestHelper.topic.DemoRequest_Ub8WFzRcc1aqXDjp8jP8F">
+  <componenttype>16</componenttype>
+  <description>Live demo requests from Dataverse table gca_demorequest. Use this source for request name, customer, scenario, demo date, and status (New, Scheduled, Delivered). Answer scheduled-request questions by filtering Status = Scheduled; look up a named customer such as Contoso Capital for its current request status.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Demo Request</name>
+  <parentbotid>
+    <schemaname>gca_DemoRequestHelper</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>
