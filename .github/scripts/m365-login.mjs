@@ -37,16 +37,16 @@ try {
   });
 
   await step('totp', async () => {
-    const otc = page.locator('input[name=otc]');
+    const otc = page.locator('input[name=otc], #idTxtBx_SAOTCC_OTC, input[placeholder="Code"]').first();
     // If another method is the default, switch to the authenticator code.
-    if (!(await otc.isVisible({ timeout: 10000 }).catch(() => false))) {
+    if (!(await otc.isVisible({ timeout: 30000 }).catch(() => false))) {
       await page.getByText(/sign in another way|other ways to sign in/i).first().click();
       await page.getByText(/use a verification code/i).first().click();
     }
     // Avoid submitting a code that expires mid-request.
     if (authenticator.timeRemaining() < 5) await page.waitForTimeout(6000);
     await otc.fill(authenticator.generate(DEMO_TOTP.replace(/\s/g, '')), { timeout: 30000 });
-    await page.locator('input[type=submit]').click();
+    await page.locator('#idSubmit_SAOTCC_Continue, input[type=submit]').first().click();
   });
 
   await step('stay-signed-in', async () => {
@@ -56,6 +56,9 @@ try {
 
   await step('landing', async () => {
     await page.waitForURL((u) => !/login\.microsoftonline\.com|login\.live\.com/.test(u.host), { timeout: 60000 });
+    await page.waitForTimeout(8000);
+    console.log(`landed on ${new URL(page.url()).host}: ${await page.title()}`);
+    await shot('landing');
   });
 
   for (const url of WARM_URLS) {
