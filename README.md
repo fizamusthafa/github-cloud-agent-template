@@ -91,23 +91,26 @@ The original Northwind Logistics (New) and Fabrikam Manufacturing (Delivered)
 records were unchanged. Rows are environment data, **not included in solution
 exports**; the table and agent components remain in `GitHubCloudAgentDemo`.
 
-### Verification blockers and remaining work
+### Follow-up verification and remaining work
 
-- The expected `/tmp/m365-state.json` signed-in browser state was absent.
-  No interactive sign-in was attempted.
-- Microsoft Edge navigation to `https://copilotstudio.microsoft.com/` stopped at
-  **"Your connection isn't private"**, with **`NET::ERR_CERT_AUTHORITY_INVALID`**.
-  The warning was not bypassed.
-  [Screenshot of the actual blocker](docs/screenshots/copilot-studio-access-blocked.png).
-- MainSandbox returned `isexternalsearchindexenabled: false`. Dataverse search
-  is a [prerequisite for Dataverse table knowledge](https://learn.microsoft.com/microsoft-copilot-studio/knowledge-add-dataverse).
-  Environment-wide search settings were not changed.
-- PAC successfully cloned the existing agent. A Dataverse knowledge source also
-  needs a server-side table-search configuration; no fabricated YAML reference
-  was added.
+The branch now includes the setup fixes from `main` (`41b817e`), merged without
+rewriting published history. A fresh Dataverse read confirmed search is enabled
+(`isexternalsearchindexenabled: true`) and all four requests remain unchanged.
+The earlier certificate-error screenshot has been removed.
 
-After an administrator restores trusted browser access and the automation user's
-signed-in session, and enables Dataverse search:
+The supplied Playwright browser now reaches Microsoft sign-in without the TLS
+blocker, but redirects to **"Sign in to your account"** with an empty
+**"Enter your email or phone"** field. `/tmp/m365-state.json` is still absent on
+this task's runner. No credentials were entered and no sign-in was attempted.
+[Screenshot of the current sign-in blocker](docs/screenshots/copilot-studio-signin-required.png).
+
+The [standalone setup run](https://github.com/fizamusthafa/github-cloud-setup/actions/runs/47321738676)
+logged a successful sign-in and saved state on its own runner. That does not
+establish a signed-in session for this task's separate browser.
+No knowledge source was added, the agent was not republished, and neither
+required test question could be submitted. No answer screenshots are claimed.
+
+Once this task's browser starts with the automation user's signed-in session:
 
 1. Open **Demo Request Helper** in MainSandbox. Under **Knowledge → Add knowledge
    → Dataverse**, select `gca_demorequest`. Describe it as live demo requests
