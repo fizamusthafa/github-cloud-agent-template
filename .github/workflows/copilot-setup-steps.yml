@@ -52,25 +52,9 @@ jobs:
           token=$(az account get-access-token --resource "${{ vars.PP_ENV_URL }}" --query accessToken -o tsv)
           curl -sf -H "Authorization: Bearer $token" "${{ vars.PP_ENV_URL }}api/data/v9.2/WhoAmI" | jq .
 
-      - name: Browser sign-in for the automation user (TOTP MFA)
+      # Agents secrets (DEMO_USER/PASS/TOTP) are only injected into the agent's own step,
+      # so the agent runs m365-login.mjs itself (see .github/copilot-instructions.md).
+      - name: Install browser sign-in script
         if: ${{ vars.ENABLE_BROWSER_LOGIN == 'true' }}
-        continue-on-error: true
         working-directory: .github/scripts
-        # Agent sessions only pass COPILOT_MCP_-prefixed secrets to setup steps.
-        env:
-          DEMO_USER: ${{ secrets.COPILOT_MCP_DEMO_USER }}
-          DEMO_PASS: ${{ secrets.COPILOT_MCP_DEMO_PASS }}
-          DEMO_TOTP: ${{ secrets.COPILOT_MCP_DEMO_TOTP }}
-          STATE_PATH: /tmp/m365-state.json
-        run: |
-          npm ci
-          node m365-login.mjs
-
-      - name: Upload login failure screenshot
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: login-debug
-          path: /tmp/m365-login-*.png
-          if-no-files-found: ignore
-          retention-days: 3
+        run: npm ci
