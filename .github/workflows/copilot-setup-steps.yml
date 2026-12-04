@@ -56,10 +56,11 @@ jobs:
         if: ${{ vars.ENABLE_BROWSER_LOGIN == 'true' }}
         continue-on-error: true
         working-directory: .github/scripts
+        # Agent sessions only pass COPILOT_MCP_-prefixed secrets to setup steps.
         env:
-          DEMO_USER: ${{ secrets.DEMO_USER }}
-          DEMO_PASS: ${{ secrets.DEMO_PASS }}
-          DEMO_TOTP: ${{ secrets.DEMO_TOTP }}
+          DEMO_USER: ${{ secrets.COPILOT_MCP_DEMO_USER }}
+          DEMO_PASS: ${{ secrets.COPILOT_MCP_DEMO_PASS }}
+          DEMO_TOTP: ${{ secrets.COPILOT_MCP_DEMO_TOTP }}
           STATE_PATH: /tmp/m365-state.json
         run: |
           npm ci
