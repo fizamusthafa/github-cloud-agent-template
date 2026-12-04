@@ -26,7 +26,7 @@ async function step(name, fn) {
 }
 
 try {
-  await page.goto(START_URL);
+  await page.goto(START_URL, { waitUntil: 'commit', timeout: 60000 });
 
   await step('username', async () => {
     await page.locator('input[type=email]').fill(DEMO_USER, { timeout: 30000 });
