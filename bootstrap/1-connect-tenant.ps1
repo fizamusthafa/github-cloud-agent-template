@@ -28,16 +28,20 @@ if (-not (az ad sp list --filter "appId eq '$appId'" --query '[0].id' -o tsv)) {
 $spId = az ad sp show --id $appId --query id -o tsv
 Write-Host "App $AppName appId=$appId"
 
-# 2. Federated credential for the repo's 'copilot' environment
-$subject = "repo:${Repo}:environment:copilot"
-$existing = az ad app federated-credential list --id $appId --query "[?subject=='$subject'].name" -o tsv
-if (-not $existing) {
-  $fic = @{ name = 'github-copilot-env'; issuer = 'https://token.actions.githubusercontent.com'; subject = $subject; audiences = @('api://AzureADTokenExchange') } | ConvertTo-Json -Compress
-  $tmp = New-TemporaryFile; Set-Content $tmp $fic
-  az ad app federated-credential create --id $appId --parameters "@$tmp" | Out-Null
-  Remove-Item $tmp
+# 2. Federated credentials for the repo's 'copilot' environment (legacy and immutable-ID subject formats)
+$ids = gh api "repos/$Repo" --jq '[.owner.login, .owner.id, .name, .id] | @tsv'
+$o, $oid, $r, $rid = $ids -split "`t"
+$subjects = @{ 'github-copilot-env' = "repo:${Repo}:environment:copilot"; 'github-copilot-env-ids' = "repo:$o@$oid/$r@${rid}:environment:copilot" }
+foreach ($name in $subjects.Keys) {
+  $subject = $subjects[$name]
+  if (-not (az ad app federated-credential list --id $appId --query "[?subject=='$subject'].name" -o tsv)) {
+    $fic = @{ name = $name; issuer = 'https://token.actions.githubusercontent.com'; subject = $subject; audiences = @('api://AzureADTokenExchange') } | ConvertTo-Json -Compress
+    $tmp = New-TemporaryFile; Set-Content $tmp $fic
+    az ad app federated-credential create --id $appId --parameters "@$tmp" | Out-Null
+    Remove-Item $tmp
+  }
+  Write-Host "Federated credential subject: $subject"
 }
-Write-Host "Federated credential subject: $subject"
 
 # 3. Azure resource group + Contributor
 az group create -n $ResourceGroup -l $Location -o none
