@@ -62,3 +62,61 @@ Prereqs: PowerShell 7, Azure CLI, GitHub CLI, PAC CLI, Node 20+, Microsoft Edge.
 - The GitHub OIDC token behind `az`/`pac` is short-lived; very long agent sessions can see auth errors near the end.
 - Microsoft occasionally changes the sign-in pages. A failed browser sign-in does not block the session
   (`continue-on-error`); check the `login-debug` artifact for a screenshot.
+
+## Demo Request Helper: partial delivery (2026-12-04)
+
+The unmanaged `GitHubCloudAgentDemo` solution is exported under
+[`solutions/GitHubCloudAgentDemo/`](solutions/GitHubCloudAgentDemo/).
+The agent's existing configuration is preserved: **live Dataverse grounding is not
+configured and test-chat verification is incomplete**.
+
+| Component | ID / location |
+|---|---|
+| MainSandbox | `https://org8c9262db.crm.dynamics.com/` |
+| Solution | `GitHubCloudAgentDemo` — `95190ffb-c8ef-f111-a5ed-000d3a5bd28a` |
+| Agent | `Demo Request Helper` — `5cb3b695-aa62-4028-ac98-ec1f6e574a0b` |
+| Table | `gca_demorequest` (`gca_demorequests` Web API entity set) |
+| Added row | `Client onboarding workspace` — `8d58a168-d1ef-f111-a5ed-000d3a5bd653` |
+
+The new row is for Alpine Financial Services, dated **2026-12-17**, with Status
+**Scheduled** (`100000001`). Dataverse Web API read-back verified four requests
+total and exactly two Scheduled requests:
+
+| Request | Customer | Demo date | Status |
+|---|---|---|---|
+| Portfolio review workspace | Contoso Capital | 2026-12-14 | Scheduled |
+| Client onboarding workspace | Alpine Financial Services | 2026-12-17 | Scheduled |
+
+The original Northwind Logistics (New) and Fabrikam Manufacturing (Delivered)
+records were unchanged. Rows are environment data, **not included in solution
+exports**; the table and agent components remain in `GitHubCloudAgentDemo`.
+
+### Verification blockers and remaining work
+
+- The expected `/tmp/m365-state.json` signed-in browser state was absent.
+  No interactive sign-in was attempted.
+- Microsoft Edge navigation to `https://copilotstudio.microsoft.com/` stopped at
+  **"Your connection isn't private"**, with **`NET::ERR_CERT_AUTHORITY_INVALID`**.
+  The warning was not bypassed.
+  [Screenshot of the actual blocker](docs/screenshots/copilot-studio-access-blocked.png).
+- MainSandbox returned `isexternalsearchindexenabled: false`. Dataverse search
+  is a [prerequisite for Dataverse table knowledge](https://learn.microsoft.com/microsoft-copilot-studio/knowledge-add-dataverse).
+  Environment-wide search settings were not changed.
+- PAC successfully cloned the existing agent. A Dataverse knowledge source also
+  needs a server-side table-search configuration; no fabricated YAML reference
+  was added.
+
+After an administrator restores trusted browser access and the automation user's
+signed-in session, and enables Dataverse search:
+
+1. Open **Demo Request Helper** in MainSandbox. Under **Knowledge → Add knowledge
+   → Dataverse**, select `gca_demorequest`. Describe it as live demo requests
+   containing customer, scenario, demo date, and status. Retain **Authenticate
+   with Microsoft** and keep the new components in `GitHubCloudAgentDemo`.
+2. Publish the updated agent.
+3. In **Test your agent**, ask **"Which demo requests are scheduled?"** and
+   **"What is the status of the Contoso Capital demo?"**. Confirm the first answer
+   includes both Scheduled rows above and the second says Scheduled. These are
+   expected results from the data, **not observed agent answers**.
+4. Commit screenshots of both actual answers under `docs/screenshots/`, attach
+   them to the PR, and re-export/unpack `GitHubCloudAgentDemo`.
