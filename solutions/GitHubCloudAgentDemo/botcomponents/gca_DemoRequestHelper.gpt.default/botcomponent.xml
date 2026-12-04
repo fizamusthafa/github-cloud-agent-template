@@ -1,0 +1,10 @@
+<botcomponent schemaname="gca_DemoRequestHelper.gpt.default">
+  <componenttype>15</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Demo Request Helper</name>
+  <parentbotid>
+    <schemaname>gca_DemoRequestHelper</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>
