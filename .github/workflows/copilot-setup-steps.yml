@@ -52,22 +52,8 @@ jobs:
           token=$(az account get-access-token --resource "${{ vars.PP_ENV_URL }}" --query accessToken -o tsv)
           curl -sf -H "Authorization: Bearer $token" "${{ vars.PP_ENV_URL }}api/data/v9.2/WhoAmI" | jq .
 
-      # COPILOT_MCP_* secrets/vars are blanked here in agent sessions, so setup uses SETUP_DEMO_* copies.
+      # In agent sessions secrets only reach MCP servers, so cs-mcp-proxy.mjs signs in itself.
       - name: Install browser sign-in script
         if: ${{ vars.ENABLE_BROWSER_LOGIN == 'true' }}
         working-directory: .github/scripts
         run: npm ci
-
-      # MCP servers must start within ~60s, so the sign-in and Copilot Studio MCP token happen here.
-      - name: Sign in automation user + Copilot Studio MCP token
-        if: ${{ vars.ENABLE_BROWSER_LOGIN == 'true' }}
-        working-directory: .github/scripts
-        env:
-          DEMO_USER: ${{ secrets.SETUP_DEMO_USER }}
-          DEMO_PASS: ${{ secrets.SETUP_DEMO_PASS }}
-          DEMO_TOTP: ${{ secrets.SETUP_DEMO_TOTP }}
-          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-          CS_MCP_CLIENT_ID: ${{ vars.CS_MCP_CLIENT_ID }}
-        run: |
-          node m365-login.mjs
-          node cs-mcp-token.mjs
