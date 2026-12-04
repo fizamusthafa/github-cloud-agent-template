@@ -39,7 +39,7 @@ try {
   await step('totp', async () => {
     const otc = page.locator('input[name=otc], #idTxtBx_SAOTCC_OTC, input[placeholder="Code"]').first();
     // If another method is the default, switch to the authenticator code.
-    if (!(await otc.isVisible({ timeout: 30000 }).catch(() => false))) {
+    if (!(await otc.waitFor({ state: 'visible', timeout: 30000 }).then(() => true, () => false))) {
       await page.getByText(/sign in another way|other ways to sign in/i).first().click();
       await page.getByText(/use a verification code/i).first().click();
     }
@@ -51,7 +51,7 @@ try {
 
   await step('stay-signed-in', async () => {
     const kmsi = page.locator('#idSIButton9');
-    if (await kmsi.isVisible({ timeout: 15000 }).catch(() => false)) await kmsi.click();
+    if (await kmsi.waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false)) await kmsi.click();
   });
 
   await step('landing', async () => {

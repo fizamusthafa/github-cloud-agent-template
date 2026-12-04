@@ -25,6 +25,7 @@ for (let i = 0; i < 3; i++) {
     els.filter(e => e.offsetParent !== null).map(e => (e.innerText || e.value || '').trim()).filter(Boolean).slice(0, 25));
   console.log(`--- ${i} ${page.url().split('?')[0]}\n${texts.join(' | ')}`);
   if (process.env.PROBE_BODY) console.log((await page.locator('body').innerText()).replace(/\n+/g, ' / ').slice(0, 1500));
+  console.log(await page.locator('input:visible').evaluateAll(els => els.map(e => `${e.tagName}#${e.id}[name=${e.name}][type=${e.type}][ph=${e.placeholder}]`).join(' ')));
   await page.screenshot({ path: `probe-${i}.png` });
 }
 await browser.close();

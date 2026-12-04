@@ -9,7 +9,7 @@ if (!DEMO_USER || !DEMO_PASS || !TOTP_OUT) { console.error('DEMO_USER, DEMO_PASS
 
 const browser = await chromium.launch({ headless: false, slowMo: 150 });
 const page = await (await browser.newContext({ locale: 'en-US' })).newPage();
-const visible = (loc, timeout = 8000) => loc.first().isVisible({ timeout }).catch(() => false);
+const visible = (loc, timeout = 8000) => loc.first().waitFor({ state: 'visible', timeout }).then(() => true, () => false);
 const clickIf = async (loc, timeout) => { if (await visible(loc, timeout)) { await loc.first().click(); return true; } return false; };
 const log = (m) => console.log(`[totp] ${m}`);
 
