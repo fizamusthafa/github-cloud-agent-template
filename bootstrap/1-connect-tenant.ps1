@@ -31,7 +31,7 @@ Write-Host "App $AppName appId=$appId"
 # 2. Federated credentials for the repo's 'copilot' environment (legacy and immutable-ID subject formats)
 $ids = gh api "repos/$Repo" --jq '[.owner.login, .owner.id, .name, .id] | @tsv'
 $o, $oid, $r, $rid = $ids -split "`t"
-$subjects = @{ 'github-copilot-env' = "repo:${Repo}:environment:copilot"; 'github-copilot-env-ids' = "repo:$o@$oid/$r@${rid}:environment:copilot" }
+$subjects = @{ "gh-$rid-copilot" = "repo:${Repo}:environment:copilot"; "gh-$rid-copilot-ids" = "repo:$o@$oid/$r@${rid}:environment:copilot" }
 foreach ($name in $subjects.Keys) {
   $subject = $subjects[$name]
   if (-not (az ad app federated-credential list --id $appId --query "[?subject=='$subject'].name" -o tsv)) {
