@@ -9,6 +9,7 @@ Prereqs: az login (tenant admin), gh auth login.
 param(
   [Parameter(Mandatory)] [string] $Repo,
   [Parameter(Mandatory)] [string] $EnvironmentId,     # Power Platform environment GUID
+  [string] $ReportTo,                                 # optional: address for build report emails
   [string] $AppName = 'copilot-studio-mcp-client'
 )
 $ErrorActionPreference = 'Stop'
@@ -31,6 +32,14 @@ az ad app permission add --id $appId --api $ppApi --api-permissions "$scopeId=Sc
 if (-not (az ad sp list --filter "appId eq '$appId'" --query '[0].id' -o tsv)) { az ad sp create --id $appId | Out-Null }
 az ad app permission grant --id $appId --api $ppApi --scope $scopeName -o none
 Write-Host "App $AppName appId=$appId with admin consent for $scopeName"
+
+# Delegated Mail.Send lets send-report.mjs email build reports from the automation user.
+$graph = '00000003-0000-0000-c000-000000000000'
+$mailScope = az ad sp show --id $graph --query "oauth2PermissionScopes[?value=='Mail.Send'].id" -o tsv
+az ad app permission add --id $appId --api $graph --api-permissions "$mailScope=Scope" 2>$null
+az ad app permission grant --id $appId --api $graph --scope Mail.Send -o none
+gh variable set CS_MCP_CLIENT_ID --env copilot --repo $Repo --body $appId
+if ($ReportTo) { gh variable set REPORT_TO --env copilot --repo $Repo --body $ReportTo }
 
 gh secret set COPILOT_MCP_CS_MCP_ENV_ID --app agents --repo $Repo --body $EnvironmentId
 gh secret set COPILOT_MCP_CS_MCP_CLIENT_ID --app agents --repo $Repo --body $appId

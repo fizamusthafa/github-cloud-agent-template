@@ -69,6 +69,9 @@ and check `/tmp/m365-login-*.png`.
 - **Preferences**: add your conventions to `.github/copilot-instructions.md` or as `.github/instructions/*.instructions.md`
   (design system, UI testing, naming, Copilot Studio conventions). The agent follows them on every task.
 - **Skills**: put agent skills in `.github/skills/<name>/SKILL.md`.
+- **Report email**: run bootstrap 3 with `-ReportTo you@example.com`, then tell the agent in `.github/copilot-instructions.md`
+  to finish each task with `node .github/scripts/send-report.mjs --subject ... --html /tmp/report.html --images /tmp/report/*.jpg`
+  (sent from the automation user via Graph, screenshots inline).
 - **Tool snapshot**: if Microsoft changes the Copilot Studio MCP tools, refresh `.github/scripts/cs-mcp-snapshot.json`
   by running the proxy locally and saving its `initialize` and `tools/list` results.
 

@@ -9,7 +9,7 @@ const tenant = process.env.AZURE_TENANT_ID;
 const clientId = process.env.CS_MCP_CLIENT_ID;
 const statePath = process.env.STATE_PATH ?? '/tmp/m365-state.json';
 const tokenPath = process.env.TOKEN_PATH ?? '/tmp/cs-mcp-token.json';
-const scope = 'https://api.powerplatform.com/CopilotFlows.ChatAssistant.Execute offline_access';
+const scope = process.env.SCOPE ?? 'https://api.powerplatform.com/CopilotFlows.ChatAssistant.Execute offline_access';
 const redirect = 'http://localhost';
 if (!tenant || !clientId) { console.error('AZURE_TENANT_ID and CS_MCP_CLIENT_ID required'); process.exit(1); }
 
