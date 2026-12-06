@@ -2,7 +2,7 @@
 <#
 Creates the browser automation user, optionally moves a license to it, adds it to the
 Dataverse environment, registers a TOTP authenticator and stores DEMO_USER / DEMO_PASS /
-DEMO_TOTP as secrets in the repo's 'copilot' environment. Secrets are never printed.
+DEMO_TOTP (plus COPILOT_MCP_ copies) as repository Agents secrets. Secrets are never printed.
 Prereqs: az login (tenant admin), gh auth login, pac auth for the tenant, node 20+.
 #>
 param(
@@ -75,11 +75,16 @@ try {
   $env:TOTP_OUT = Join-Path $stateDir "$UserAlias.totp"
   node (Join-Path $PSScriptRoot 'register-totp.mjs')
   if ($LASTEXITCODE) { throw 'TOTP registration failed' }
-  gh secret set DEMO_USER --app agents --repo $Repo --body $upn
-  $env:DEMO_PASS | gh secret set DEMO_PASS --app agents --repo $Repo
-  (Get-Content $env:TOTP_OUT -Raw).Trim() | gh secret set DEMO_TOTP --app agents --repo $Repo
+  $totp = (Get-Content $env:TOTP_OUT -Raw).Trim()
+  # DEMO_* reach the agent's own shell; COPILOT_MCP_DEMO_* reach MCP servers (the Copilot Studio MCP proxy).
+  foreach ($prefix in '', 'COPILOT_MCP_') {
+    gh secret set "${prefix}DEMO_USER" --app agents --repo $Repo --body $upn
+    $env:DEMO_PASS | gh secret set "${prefix}DEMO_PASS" --app agents --repo $Repo
+    $totp | gh secret set "${prefix}DEMO_TOTP" --app agents --repo $Repo
+  }
+  $totp = $null
   gh variable set ENABLE_BROWSER_LOGIN --env copilot --repo $Repo --body true
-  Write-Host 'Stored DEMO_USER/PASS/TOTP as Agents secrets'
+  Write-Host 'Stored DEMO_* and COPILOT_MCP_DEMO_* as Agents secrets'
 } finally {
   Remove-Item Env:DEMO_PASS, Env:TOTP_OUT -ErrorAction SilentlyContinue
   Pop-Location

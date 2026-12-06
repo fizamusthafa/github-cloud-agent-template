@@ -53,7 +53,9 @@ jobs:
           curl -sf -H "Authorization: Bearer $token" "${{ vars.PP_ENV_URL }}api/data/v9.2/WhoAmI" | jq .
 
       # In agent sessions secrets only reach MCP servers, so cs-mcp-proxy.mjs signs in itself.
-      - name: Install browser sign-in script
-        if: ${{ vars.ENABLE_BROWSER_LOGIN == 'true' }}
+      # Copied to a fixed path because the MCP config can't reference the checkout directory.
+      - name: Install sign-in scripts and Copilot Studio MCP proxy
         working-directory: .github/scripts
-        run: npm ci
+        run: |
+          npm ci
+          mkdir -p "$HOME/cs-mcp" && cp -r . "$HOME/cs-mcp/"

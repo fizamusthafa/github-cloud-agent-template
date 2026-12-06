@@ -20,11 +20,11 @@
     "copilot-studio": {
       "type": "local",
       "command": "node",
-      "args": ["/home/runner/work/github-cloud-setup/github-cloud-setup/.github/scripts/cs-mcp-proxy.mjs"],
+      "args": ["/home/runner/cs-mcp/cs-mcp-proxy.mjs"],
       "env": {
-        "CS_MCP_ENV_ID": "fc52bbd1-e3a7-e322-96bf-93a50199000b",
-        "CS_MCP_CLIENT_ID": "4847eba2-2b61-4cbb-85e9-73559d85e61b",
-        "AZURE_TENANT_ID": "2dc644cf-6c40-4a80-b342-f053064450d7",
+        "CS_MCP_ENV_ID": "$COPILOT_MCP_CS_MCP_ENV_ID",
+        "CS_MCP_CLIENT_ID": "$COPILOT_MCP_CS_MCP_CLIENT_ID",
+        "AZURE_TENANT_ID": "$COPILOT_MCP_AZURE_TENANT_ID",
         "DEMO_USER": "$COPILOT_MCP_DEMO_USER",
         "DEMO_PASS": "$COPILOT_MCP_DEMO_PASS",
         "DEMO_TOTP": "$COPILOT_MCP_DEMO_TOTP"
